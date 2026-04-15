@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sahaaya – Your Daily Wellness Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --p:#F07B3F;--pl:#FDE8D8;--pd:#B84E18;
+  --g:#52A882;--gl:#D7F0E8;
+  --v:#7C5CBF;--vl:#EDE8F8;
+  --a:#F5A623;--al:#FEF3D0;
+  --bg:#FFF9F4;--card:#FFFFFF;
+  --t1:#241F1A;--t2:#6B6058;--t3:#A89A8E;
+  --bdr:#ECDFD6;--r:18px;--rsm:12px
+}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#F2E8DC 0%,#DCF0EA 100%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:24px 16px}
+.device{width:390px;height:844px;background:var(--bg);border-radius:48px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #1A1410,0 0 0 13px #3D3128,0 40px 100px rgba(0,0,0,0.35);flex-shrink:0}
+.device::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#1A1410;border-radius:0 0 22px 22px;z-index:100}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(30px);transition:opacity .28s,transform .28s}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.screen.back{transform:translateX(-30px)}
+.safe-top{height:44px;flex-shrink:0}
+.safe-bot{height:84px;flex-shrink:0}
+.scroll{overflow-y:auto;overflow-x:hidden}
+.scroll::-webkit-scrollbar{width:3px}
+.scroll::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:4px}
+
+/* typography */
+h1{font-family:'Fraunces',serif;font-size:30px;font-weight:700;color:var(--t1);line-height:1.15}
+h2{font-family:'Fraunces',serif;font-size:22px;font-weight:500;color:var(--t1);line-height:1.3}
+p{font-size:14px;color:var(--t2);line-height:1.55}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 22px;border:none;border-radius:var(--r);font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .18s;text-decoration:none;width:100%}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--p);color:#fff}
+.btn-p:hover{background:var(--pd)}
+.btn-g{background:var(--g);color:#fff}
+.btn-ghost{background:transparent;color:var(--t2);width:auto;padding:8px 12px;font-size:14px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;transition:all .18s;border-radius:var(--rsm)}
+
+/* card */
+.card{background:var(--card);border-radius:var(--r);border:1.5px solid var(--bdr);padding:16px}
+
+/* bottom nav */
+.bnav{position:absolute;bottom:0;left:0;right:0;height:84px;background:var(--card);border-top:1.5px solid var(--bdr);display:flex;align-items:flex-start;padding-top:12px;z-index:10}
+.nitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.nico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nlbl{font-size:10px;font-weight:700;color:var(--t3)}
+.nitem.active .nico{background:var(--pl)}
+.nitem.active .nlbl{color:var(--p)}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:50px;font-size:12px;font-weight:700;border:2px solid var(--bdr);background:#fff;color:var(--t2);cursor:pointer;transition:all .18s;user-select:none;font-family:'Nunito',sans-serif}
+.chip.on{border-color:var(--p);background:var(--pl);color:var(--pd)}
+
+/* badges */
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:50px;font-size:11px;font-weight:800}
+.bdg-o{background:var(--pl);color:var(--pd)}
+.bdg-g{background:var(--gl);color:#2A7A55}
+.bdg-v{background:var(--vl);color:var(--v)}
+.bdg-a{background:var(--al);color:#8A5A0A}
+
+/* progress dots */
+.pdots{display:flex;gap:6px;align-items:center}
+.pdots span{width:8px;height:8px;border-radius:50%;background:var(--bdr);transition:all .2s;display:block}
+.pdots span.on{background:var(--p);width:22px;border-radius:4px}
+
+/* option cards */
+.ocard{background:#fff;border:2px solid var(--bdr);border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .18s;margin-bottom:10px}
+.ocard:hover,.ocard.on{border-color:var(--p);background:var(--pl)}
+.ocard.on .otitle{color:var(--pd)}
+.oico{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.otitle{font-size:15px;font-weight:800;color:var(--t1);margin-bottom:2px}
+.odesc{font-size:12px;color:var(--t2)}
+
+/* activity cards */
+.acard{background:#fff;border-radius:var(--r);border:1.5px solid var(--bdr);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s;margin-bottom:10px}
+.acard:hover{border-color:var(--p);transform:translateY(-1px);box-shadow:0 6px 20px rgba(240,123,63,.12)}
+.aico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+
+/* mood btns */
+.mbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px;border-radius:var(--rsm);border:2px solid transparent;background:#fff;cursor:pointer;transition:all .18s;font-family:'Nunito',sans-serif}
+.memi{font-size:22px}
+.mlbl{font-size:10px;font-weight:800;color:var(--t2)}
+.mbtn.on{border-color:var(--p);background:var(--pl)}
+.mbtn.on .mlbl{color:var(--pd)}
+
+/* stats */
+.sgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.scard{background:#fff;border-radius:var(--rsm);border:1.5px solid var(--bdr);padding:11px;text-align:center}
+.sval{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--t1)}
+.slbl{font-size:10px;font-weight:700;color:var(--t3);margin-top:2px}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:5px;height:90px;padding:0 2px}
+.cbwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.cbar{width:100%;border-radius:6px 6px 0 0;background:var(--pl);min-height:4px;transition:height 1s ease}
+.cbar.today{background:var(--p)}
+.cday{font-size:9px;font-weight:800;color:var(--t3)}
+.cday.today{color:var(--p)}
+
+/* section label */
+.slabel{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:.6px;margin-bottom:10px}
+
+/* breathing */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* relax grid */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.rcard{background:#fff;border:2px solid var(--bdr);border-radius:var(--r);padding:16px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:all .18s}
+.rcard:hover,.rcard.on{border-color:var(--p);background:var(--pl)}
+
+/* badge icons */
+.bico{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid}
+</style>
+</head>
+<body>
+
+<div class="device">
+
+<!-- ══════════ SPLASH ══════════ -->
+<div class="screen active" id="s-splash">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 28px;text-align:center;background:linear-gradient(180deg,#FFF0E4 0%,#FFF9F4 65%)">
+    <div style="width:92px;height:92px;border-radius:28px;background:var(--p);display:flex;align-items:center;justify-content:center;margin-bottom:22px;box-shadow:0 14px 36px rgba(240,123,63,.36)">
+      <span style="font-size:46px">🌤️</span>
+    </div>
+    <h1 style="letter-spacing:-.5px;margin-bottom:6px">Sahaaya</h1>
+    <p style="font-size:13px;font-style:italic;color:var(--t3);margin-bottom:10px">सहाया · Help · Support</p>
+    <p style="font-size:15px;max-width:290px;color:var(--t2);line-height:1.65">Your daily companion for mental wellness — personalized, gamified, and always with you.</p>
+    <div style="width:100%;margin-top:44px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-p" onclick="go('s-onb1')">Begin My Journey ✦</button>
+      <button class="btn btn-ghost" onclick="go('s-home')" style="opacity:.7">Skip to Demo Dashboard →</button>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:28px">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--pl)"></div>
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--p)"></div>
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--pl)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ONBOARDING 1 ══════════ -->
+<div class="screen" id="s-onb1">
+  <div style="padding:20px 22px;flex:1;display:flex;flex-direction:column">
+    <div class="safe-top"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <button class="btn-ghost" onclick="go('s-splash')">← Back</button>
+      <div class="pdots"><span class="on"></span><span></span><span></span></div>
+      <div style="width:60px"></div>
+    </div>
+    <h2 style="margin-bottom:6px">Hi there! 👋</h2>
+    <p style="margin-bottom:24px">Tell us about yourself so we can build your personalized wellness plan.</p>
+    <div id="roles">
+      <div class="ocard" onclick="pickRole(this)">
+        <div class="oico" style="background:var(--vl)">📚</div>
+        <div><div class="otitle">Student</div><div class="odesc">Exams, projects &amp; academic pressure</div></div>
+      </div>
+      <div class="ocard" onclick="pickRole(this)">
+        <div class="oico" style="background:var(--gl)">💼</div>
+        <div><div class="otitle">Working Professional</div><div class="odesc">Job stress &amp; work-life balance</div></div>
+      </div>
+      <div class="ocard" onclick="pickRole(this)">
+        <div class="oico" style="background:var(--pl)">🏡</div>
+        <div><div class="otitle">Homemaker</div><div class="odesc">Daily responsibilities &amp; emotional support</div></div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <button class="btn btn-p" id="btn-onb1" onclick="go('s-onb2')" style="opacity:.35;pointer-events:none">Continue →</button>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- ══════════ ONBOARDING 2 ══════════ -->
+<div class="screen" id="s-onb2">
+  <div style="padding:20px 22px;flex:1;display:flex;flex-direction:column">
+    <div class="safe-top"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <button class="btn-ghost" onclick="go('s-onb1')">← Back</button>
+      <div class="pdots"><span></span><span class="on"></span><span></span></div>
+      <div style="width:60px"></div>
+    </div>
+    <h2 style="margin-bottom:6px">What stresses you most?</h2>
+    <p style="margin-bottom:22px">Select all that apply — we'll help you manage these specifically.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div class="chip" onclick="this.classList.toggle('on')">📖 Exams &amp; Studies</div>
+      <div class="chip" onclick="this.classList.toggle('on')">⏰ Work Deadlines</div>
+      <div class="chip on" onclick="this.classList.toggle('on')">😶 Feeling Lonely</div>
+      <div class="chip on" onclick="this.classList.toggle('on')">😴 Lack of Sleep</div>
+      <div class="chip" onclick="this.classList.toggle('on')">👨‍👩‍👧 Family Pressure</div>
+      <div class="chip" onclick="this.classList.toggle('on')">📱 Social Media</div>
+      <div class="chip" onclick="this.classList.toggle('on')">💰 Financial Stress</div>
+      <div class="chip" onclick="this.classList.toggle('on')">🏥 Health Worries</div>
+    </div>
+    <div style="flex:1"></div>
+    <button class="btn btn-p" onclick="go('s-onb3')">Continue →</button>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- ══════════ ONBOARDING 3 ══════════ -->
+<div class="screen" id="s-onb3">
+  <div style="padding:20px 22px;flex:1;display:flex;flex-direction:column">
+    <div class="safe-top"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <button class="btn-ghost" onclick="go('s-onb2')">← Back</button>
+      <div class="pdots"><span></span><span></span><span class="on"></span></div>
+      <div style="width:60px"></div>
+    </div>
+    <h2 style="margin-bottom:6px">How do you like to relax?</h2>
+    <p style="margin-bottom:20px">Pick your favourites — we'll fill your plan with things you enjoy.</p>
+    <div class="rgrid">
+      <div class="rcard" onclick="this.classList.toggle('on')">
+        <span style="font-size:28px">🎵</span>
+        <div style="font-size:14px;font-weight:800;color:var(--t1)">Music</div>
+      </div>
+      <div class="rcard on" onclick="this.classList.toggle('on')">
+        <span style="font-size:28px">🫧</span>
+        <div style="font-size:14px;font-weight:800;color:var(--t1)">Breathing</div>
+      </div>
+      <div class="rcard on" onclick="this.classList.toggle('on')">
+        <span style="font-size:28px">📓</span>
+        <div style="font-size:14px;font-weight:800;color:var(--t1)">Journaling</div>
+      </div>
+      <div class="rcard" onclick="this.classList.toggle('on')">
+        <span style="font-size:28px">🎮</span>
+        <div style="font-size:14px;font-weight:800;color:var(--t1)">Mini Games</div>
+      </div>
+      <div class="rcard" onclick="this.classList.toggle('on')">
+        <span style="font-size:28px">🚶</span>
+        <div style="font-size:14px;font-weight:800;color:var(--t1)">Walks</div>
+      </div>
+      <div class="rcard" onclick="this.classList.toggle('on')">
+        <span style="font-size:28px">🧘</span>
+        <div style="font-size:14px;font-weight:800;color:var(--t1)">Meditation</div>
+      </div>
+    </div>
+    <button class="btn btn-g" onclick="go('s-loading')">✨ Build My Wellness Plan</button>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- ══════════ LOADING ══════════ -->
+<div class="screen" id="s-loading">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center">
+    <div style="width:76px;height:76px;border-radius:50%;border:4px solid var(--pl);border-top-color:var(--p);animation:spin .9s linear infinite;margin-bottom:28px"></div>
+    <h2 style="margin-bottom:8px">Building your plan…</h2>
+    <p id="ltxt">Analysing your profile</p>
+  </div>
+</div>
+
+<!-- ══════════ HOME DASHBOARD ══════════ -->
+<div class="screen" id="s-home">
+  <div class="safe-top"></div>
+  <!-- header -->
+  <div style="padding:10px 20px 0;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:42px;height:42px;border-radius:50%;background:var(--pl);display:flex;align-items:center;justify-content:center;font-size:21px;border:2.5px solid var(--p)">🧑</div>
+      <div>
+        <div style="font-size:11px;font-weight:800;color:var(--t3);letter-spacing:.5px">GOOD MORNING</div>
+        <div style="font-size:16px;font-weight:900;color:var(--t1)">Priya 👋</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;background:var(--pl);padding:7px 12px;border-radius:50px;border:1.5px solid var(--p)">
+      <span style="font-size:15px">🔥</span>
+      <span style="font-size:14px;font-weight:900;color:var(--pd)">7</span>
+      <span style="font-size:11px;font-weight:700;color:var(--pd)">day streak</span>
+    </div>
+  </div>
+  <!-- body -->
+  <div class="scroll" style="flex:1;padding:14px 20px 0">
+    <!-- mood -->
+    <div class="card" style="margin-bottom:12px">
+      <div class="slabel">TODAY'S MOOD CHECK-IN</div>
+      <div style="display:flex;gap:6px">
+        <button class="mbtn" onclick="mood(this)"><div class="memi">😊</div><div class="mlbl">Great</div></button>
+        <button class="mbtn on" onclick="mood(this)"><div class="memi">😌</div><div class="mlbl">Calm</div></button>
+        <button class="mbtn" onclick="mood(this)"><div class="memi">😔</div><div class="mlbl">Low</div></button>
+        <button class="mbtn" onclick="mood(this)"><div class="memi">😤</div><div class="mlbl">Stressed</div></button>
+      </div>
+    </div>
+    <!-- plan -->
+    <div class="slabel">TODAY'S WELLNESS PLAN</div>
+    <div class="acard" onclick="go('s-breathe')">
+      <div class="aico" style="background:#E2EEFF">🫧</div>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:14px;color:var(--t1);margin-bottom:2px">4-7-8 Breathing</div>
+        <div style="font-size:12px;color:var(--t2)">5 min · Stress Relief</div>
+      </div>
+      <span class="bdg bdg-o">+20 pts</span>
+    </div>
+    <div class="acard" onclick="go('s-journal')">
+      <div class="aico" style="background:#E8F8EE">📓</div>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:14px;color:var(--t1);margin-bottom:2px">Gratitude Journal</div>
+        <div style="font-size:12px;color:var(--t2)">3 min · Mindfulness</div>
+      </div>
+      <span class="bdg bdg-g">✓ Done</span>
+    </div>
+    <div class="acard" style="opacity:.65">
+      <div class="aico" style="background:#FEF2E0">🎮</div>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:14px;color:var(--t1);margin-bottom:2px">Memory Challenge</div>
+        <div style="font-size:12px;color:var(--t2)">2 min · Focus &amp; Fun</div>
+      </div>
+      <span class="bdg bdg-o">+15 pts</span>
+    </div>
+    <!-- stats -->
+    <div class="slabel" style="margin-top:4px">YOUR STATS</div>
+    <div class="sgrid" style="margin-bottom:14px">
+      <div class="scard" style="background:var(--pl);border-color:var(--p)">
+        <div class="sval" style="color:var(--pd)">480</div>
+        <div class="slbl" style="color:var(--pd)">Points</div>
+      </div>
+      <div class="scard" style="background:var(--gl);border-color:var(--g)">
+        <div class="sval" style="color:#2A7A55">Lv 3</div>
+        <div class="slbl" style="color:#2A7A55">Level</div>
+      </div>
+      <div class="scard" style="background:var(--vl);border-color:var(--v)">
+        <div class="sval" style="color:var(--v)">2/3</div>
+        <div class="slbl" style="color:var(--v)">Tasks</div>
+      </div>
+    </div>
+    <div class="safe-bot"></div>
+  </div>
+  <div class="bnav">
+    <div class="nitem active" onclick="go('s-home')"><div class="nico">🏠</div><div class="nlbl">Home</div></div>
+    <div class="nitem" onclick="go('s-breathe')"><div class="nico">🫧</div><div class="nlbl">Relax</div></div>
+    <div class="nitem" onclick="go('s-progress')"><div class="nico">📊</div><div class="nlbl">Progress</div></div>
+    <div class="nitem"><div class="nico">👥</div><div class="nlbl">Community</div></div>
+  </div>
+</div>
+
+<!-- ══════════ BREATHING EXERCISE ══════════ -->
+<div class="screen" id="s-breathe">
+  <div style="flex:1;display:flex;flex-direction:column;background:linear-gradient(180deg,#E2EEFF 0%,var(--bg) 55%)">
+    <div class="safe-top"></div>
+    <div style="padding:10px 20px;display:flex;align-items:center;gap:12px">
+      <button class="btn-ghost" onclick="stopBreath();go('s-home')" style="background:#fff;border:1.5px solid var(--bdr);border-radius:var(--rsm);padding:8px 12px">← Back</button>
+      <div>
+        <div style="font-size:16px;font-weight:900;color:var(--t1)">4-7-8 Breathing</div>
+        <div style="font-size:12px;color:var(--t2)">Reduces anxiety in minutes</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 20px">
+      <!-- rings -->
+      <div style="width:230px;height:230px;border-radius:50%;background:rgba(59,130,246,.07);display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+        <div style="width:190px;height:190px;border-radius:50%;background:rgba(59,130,246,.1);display:flex;align-items:center;justify-content:center">
+          <div id="bcircle" style="width:150px;height:150px;border-radius:50%;background:var(--pl);border:3px solid var(--p);display:flex;align-items:center;justify-content:center;transition:transform 4s ease,background 1s ease;font-size:36px">🫧</div>
+        </div>
+      </div>
+      <div id="bphase" style="font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:var(--t1);margin-bottom:2px">Ready</div>
+      <div id="bnum" style="font-family:'Fraunces',serif;font-size:52px;font-weight:700;color:var(--p);line-height:1">—</div>
+      <div id="binstr" style="font-size:13px;color:var(--t2);margin-top:4px">Press Start to begin</div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <span class="bdg bdg-v" id="brnd">Round 0 / 5</span>
+        <span class="bdg bdg-g" id="bpts">+20 pts on complete</span>
+      </div>
+      <button class="btn btn-p" id="bbtn" onclick="toggleBreath()" style="margin-top:24px;width:160px">Start ▶</button>
+    </div>
+    <!-- guide -->
+    <div class="card" style="margin:0 20px 16px">
+      <div class="slabel">THE 4-7-8 TECHNIQUE</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--p);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">4</div>
+          <div style="font-size:13px;color:var(--t2)">Inhale quietly through your nose for 4 seconds</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--v);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">7</div>
+          <div style="font-size:13px;color:var(--t2)">Hold your breath for 7 seconds</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">8</div>
+          <div style="font-size:13px;color:var(--t2)">Exhale fully through your mouth for 8 seconds</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="nitem" onclick="stopBreath();go('s-home')"><div class="nico">🏠</div><div class="nlbl">Home</div></div>
+    <div class="nitem active"><div class="nico">🫧</div><div class="nlbl">Relax</div></div>
+    <div class="nitem" onclick="stopBreath();go('s-progress')"><div class="nico">📊</div><div class="nlbl">Progress</div></div>
+    <div class="nitem"><div class="nico">👥</div><div class="nlbl">Community</div></div>
+  </div>
+</div>
+
+<!-- ══════════ JOURNAL ══════════ -->
+<div class="screen" id="s-journal">
+  <div style="flex:1;display:flex;flex-direction:column">
+    <div class="safe-top"></div>
+    <div style="padding:10px 20px;display:flex;align-items:center;gap:12px">
+      <button class="btn-ghost" onclick="go('s-home')" style="background:#fff;border:1.5px solid var(--bdr);border-radius:var(--rsm);padding:8px 12px">← Back</button>
+      <div style="flex:1">
+        <div style="font-size:16px;font-weight:900;color:var(--t1)">Gratitude Journal</div>
+        <div style="font-size:12px;color:var(--t2)">Today's reflection</div>
+      </div>
+      <span class="bdg bdg-g">✓ Done</span>
+    </div>
+    <div class="scroll" style="flex:1;padding:8px 20px 20px">
+      <div style="background:var(--gl);border-radius:var(--r);padding:16px;margin-bottom:14px;border:1.5px solid var(--g)">
+        <div class="slabel" style="color:#2A7A55">TODAY'S PROMPT</div>
+        <div style="font-size:15px;font-weight:700;color:#1A4A35;font-style:italic">"Name 3 small things that made you smile today"</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+        <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--pl);color:var(--pd);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+          <div style="font-size:14px;color:var(--t1);line-height:1.5">My morning chai tasted perfect today ☕</div>
+        </div>
+        <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--pl);color:var(--pd);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+          <div style="font-size:14px;color:var(--t1);line-height:1.5">Got a kind message from a friend I hadn't heard from in a while 💬</div>
+        </div>
+        <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--pl);color:var(--pd);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+          <div style="font-size:14px;color:var(--t1);line-height:1.5">Finally finished the assignment I'd been putting off 🎉</div>
+        </div>
+      </div>
+      <div style="background:var(--pl);border-radius:var(--r);padding:18px;text-align:center;border:1.5px solid var(--p)">
+        <div style="font-size:30px;margin-bottom:8px">🌟</div>
+        <div style="font-size:16px;font-weight:900;color:var(--pd)">+25 Points Earned!</div>
+        <div style="font-size:13px;color:var(--t2);margin-top:4px">Beautiful reflection today, Priya!</div>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="nitem" onclick="go('s-home')"><div class="nico">🏠</div><div class="nlbl">Home</div></div>
+    <div class="nitem active"><div class="nico">🫧</div><div class="nlbl">Relax</div></div>
+    <div class="nitem" onclick="go('s-progress')"><div class="nico">📊</div><div class="nlbl">Progress</div></div>
+    <div class="nitem"><div class="nico">👥</div><div class="nlbl">Community</div></div>
+  </div>
+</div>
+
+<!-- ══════════ PROGRESS ══════════ -->
+<div class="screen" id="s-progress">
+  <div class="safe-top"></div>
+  <div style="padding:12px 20px 0;display:flex;align-items:center;justify-content:space-between">
+    <h2>Your Progress</h2>
+    <span class="bdg bdg-o">This Week</span>
+  </div>
+  <div class="scroll" style="flex:1;padding:12px 20px 0">
+    <!-- level card -->
+    <div style="background:linear-gradient(135deg,var(--p) 0%,#D44E15 100%);border-radius:var(--r);padding:20px;margin-bottom:12px;color:#fff">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div>
+          <div style="font-size:11px;font-weight:800;opacity:.8;letter-spacing:.5px">CURRENT LEVEL</div>
+          <div style="font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin-top:2px">🌱 Seedling</div>
+          <div style="font-size:13px;opacity:.85;margin-top:2px">Level 3 · 480 / 500 pts</div>
+        </div>
+        <div style="font-size:52px">🏅</div>
+      </div>
+      <div style="height:8px;background:rgba(255,255,255,.25);border-radius:50px;overflow:hidden">
+        <div style="height:100%;width:96%;background:#fff;border-radius:50px"></div>
+      </div>
+      <div style="font-size:12px;opacity:.8;margin-top:6px">Only 20 pts to Level 4 — 🌿 Sprout!</div>
+    </div>
+    <!-- stats row -->
+    <div class="sgrid" style="margin-bottom:12px">
+      <div class="scard" style="background:var(--pl);border-color:var(--p)">
+        <div class="sval" style="color:var(--pd)">🔥 7</div>
+        <div class="slbl" style="color:var(--pd)">Day Streak</div>
+      </div>
+      <div class="scard" style="background:var(--gl);border-color:var(--g)">
+        <div class="sval" style="color:#2A7A55">14</div>
+        <div class="slbl" style="color:#2A7A55">Tasks Done</div>
+      </div>
+      <div class="scard" style="background:var(--vl);border-color:var(--v)">
+        <div class="sval" style="color:var(--v)">3</div>
+        <div class="slbl" style="color:var(--v)">Badges</div>
+      </div>
+    </div>
+    <!-- mood chart -->
+    <div class="card" style="margin-bottom:12px">
+      <div class="slabel">MOOD THIS WEEK</div>
+      <div class="chart">
+        <div class="cbwrap"><div class="cbar" style="height:44%"></div><div class="cday">Mon</div></div>
+        <div class="cbwrap"><div class="cbar" style="height:68%"></div><div class="cday">Tue</div></div>
+        <div class="cbwrap"><div class="cbar" style="height:52%"></div><div class="cday">Wed</div></div>
+        <div class="cbwrap"><div class="cbar" style="height:80%"></div><div class="cday">Thu</div></div>
+        <div class="cbwrap"><div class="cbar" style="height:62%"></div><div class="cday">Fri</div></div>
+        <div class="cbwrap"><div class="cbar" style="height:84%"></div><div class="cday">Sat</div></div>
+        <div class="cbwrap"><div class="cbar today" style="height:91%"></div><div class="cday today">Sun</div></div>
+      </div>
+    </div>
+    <!-- badges -->
+    <div class="card" style="margin-bottom:8px">
+      <div class="slabel">BADGES EARNED</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <div class="bico" style="background:var(--pl);border-color:var(--p)">🔥</div>
+          <div style="font-size:10px;font-weight:800;color:var(--t2);text-align:center">7-Day<br>Streak</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <div class="bico" style="background:var(--gl);border-color:var(--g)">🌱</div>
+          <div style="font-size:10px;font-weight:800;color:var(--t2);text-align:center">First<br>Week</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <div class="bico" style="background:var(--vl);border-color:var(--v)">🧘</div>
+          <div style="font-size:10px;font-weight:800;color:var(--t2);text-align:center">Calm<br>Keeper</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.32">
+          <div class="bico" style="background:var(--bdr);border-color:var(--t3)">🏆</div>
+          <div style="font-size:10px;font-weight:800;color:var(--t3);text-align:center">30-Day<br>Master</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.32">
+          <div class="bico" style="background:var(--bdr);border-color:var(--t3)">⭐</div>
+          <div style="font-size:10px;font-weight:800;color:var(--t3);text-align:center">Top<br>Scorer</div>
+        </div>
+      </div>
+    </div>
+    <div class="safe-bot"></div>
+  </div>
+  <div class="bnav">
+    <div class="nitem" onclick="go('s-home')"><div class="nico">🏠</div><div class="nlbl">Home</div></div>
+    <div class="nitem" onclick="go('s-breathe')"><div class="nico">🫧</div><div class="nlbl">Relax</div></div>
+    <div class="nitem active"><div class="nico">📊</div><div class="nlbl">Progress</div></div>
+    <div class="nitem"><div class="nico">👥</div><div class="nlbl">Community</div></div>
+  </div>
+</div>
+
+</div><!-- /device -->
+
+<script>
+// ── navigation ──────────────────────────────────────────────────
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const t=document.getElementById(id);
+  if(t)t.classList.add('active');
+  if(id==='s-loading')runLoad();
+}
+
+function runLoad(){
+  const msgs=['Analysing your profile…','Matching your interests…','Crafting activities…','Almost ready! 🌤️'];
+  let i=0;const el=document.getElementById('ltxt');
+  const iv=setInterval(()=>{
+    i++;
+    if(el&&msgs[i])el.textContent=msgs[i];
+    if(i>=msgs.length-1){clearInterval(iv);setTimeout(()=>go('s-home'),700);}
+  },650);
+}
+
+// ── onboarding ───────────────────────────────────────────────────
+function pickRole(el){
+  document.querySelectorAll('#roles .ocard').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const b=document.getElementById('btn-onb1');
+  b.style.opacity='1';b.style.pointerEvents='auto';
+}
+
+// ── mood ─────────────────────────────────────────────────────────
+function mood(el){
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── breathing ────────────────────────────────────────────────────
+let bRunning=false,bTimer=null,bRound=0,cdTimer=null;
+const TOTAL=5;
+
+function toggleBreath(){bRunning?stopBreath():startBreath();}
+
+function startBreath(){
+  bRunning=true;bRound=0;
+  document.getElementById('bbtn').textContent='Stop ■';
+  nextCycle();
+}
+
+function stopBreath(){
+  bRunning=false;
+  clearTimeout(bTimer);clearInterval(cdTimer);
+  document.getElementById('bbtn').textContent='Start ▶';
+  document.getElementById('bphase').textContent='Ready';
+  document.getElementById('bnum').textContent='—';
+  document.getElementById('binstr').textContent='Press Start to begin';
+  document.getElementById('brnd').textContent='Round 0 / 5';
+  const c=document.getElementById('bcircle');
+  c.style.transform='';c.style.background='var(--pl)';
+}
+
+function nextCycle(){
+  if(!bRunning)return;
+  bRound++;
+  document.getElementById('brnd').textContent=`Round ${bRound} / ${TOTAL}`;
+
+  setPhase('Inhale',4,'Breathe in through your nose…','scale(1.55)','#D7EAF8');
+  bTimer=setTimeout(()=>{
+    if(!bRunning)return;
+    setPhase('Hold',7,'Hold your breath…','scale(1.55)','var(--vl)');
+    bTimer=setTimeout(()=>{
+      if(!bRunning)return;
+      setPhase('Exhale',8,'Breathe out slowly…','scale(.8)','var(--pl)');
+      bTimer=setTimeout(()=>{
+        if(!bRunning)return;
+        if(bRound<TOTAL){nextCycle();}
+        else{
+          document.getElementById('bphase').textContent='Complete! 🎉';
+          document.getElementById('bnum').textContent='✓';
+          document.getElementById('binstr').textContent='+20 pts earned — well done!';
+          document.getElementById('bpts').textContent='+20 pts earned!';
+          document.getElementById('bpts').className='bdg bdg-g';
+          bRunning=false;
+          document.getElementById('bbtn').textContent='Start Again ▶';
+          bRound=0;
+        }
+      },8000);
+    },7000);
+  },4000);
+}
+
+function setPhase(phase,secs,msg,scale,bg){
+  document.getElementById('bphase').textContent=phase;
+  document.getElementById('binstr').textContent=msg;
+  const c=document.getElementById('bcircle');
+  c.style.transform=scale;c.style.background=bg;
+  let t=secs;document.getElementById('bnum').textContent=t;
+  clearInterval(cdTimer);
+  cdTimer=setInterval(()=>{t--;document.getElementById('bnum').textContent=Math.max(0,t);if(t<=0)clearInterval(cdTimer);},1000);
+}
+</script>
+</body>
+</html>
